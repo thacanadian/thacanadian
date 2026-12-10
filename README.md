@@ -4,7 +4,7 @@
 
 I'm a software and product builder from the Dallas–Fort Worth area working across application development, technical operations, automation, and business systems.
 
-Right now I'm building **FormForge** as founder/software developer with a private beta of **20+ testers**, developing **AeroOps** as a production-style aviation backend project, and building **Apex Aircraft Care**. I'm pursuing a **Bachelor of Business Administration at Western Governors University (WGU), expected May 2028**, and completing the requirements for **Texas Real Estate Sales Agent licensing**.
+Right now I'm building **CASPER**, a personal AI assistant that connects tools like Gmail, Google Drive, Monday CRM, and GitHub; building **FormForge** with a private beta of **20+ testers**; developing **AeroOps**; and running **Apex Aircraft Care**. I'm pursuing a **Bachelor of Business Administration at Western Governors University (WGU), expected May 2028**, and completing the requirements for **Texas Real Estate Sales Agent licensing**.
 
 **[View my live portfolio](https://noahkrynicki-portfolio-noahwkry-5549s-projects.vercel.app)** · [Project archive](https://noahkrynicki-portfolio-noahwkry-5549s-projects.vercel.app/projects) · [LinkedIn](https://www.linkedin.com/in/noah-krynicki-48513b312/)
 
@@ -15,7 +15,8 @@ Right now I'm building **FormForge** as founder/software developer with a privat
 | [FormForge](https://github.com/thacanadian/Formforge) | Multi-user fitness platform with 20+ beta testers | Go, React Native/PWA, auth, security, AI/API integrations, testing, CI/CD |
 | AeroOps | Production-style aviation operations backend — in development | backend architecture, authenticated services, reporting, testing, cloud deployment |
 | [CinePulse](https://github.com/thacanadian/cinepulse) | Adaptive local-first movie recommendation system | JavaScript, recommendation algorithms, responsive UI |
-| [LeadsAI](https://github.com/thacanadian/LeadsAI) | Cross-platform lead discovery and outreach tooling | TypeScript, APIs, automation, web scraping |
+| [LeadsAI](https://github.com/thacanadian/LeadsAI) | Lead discovery and outreach tooling | APIs, automation, web research |
+| [CASPER](https://github.com/thacanadian/casper) | Personal AI assistant connecting apps and helping with research, email, documents, and tasks — in development | AI integration, APIs, tool connections, troubleshooting |
 | Minecraft Systems | Java Edition mods/plugins with custom gameplay systems | Java, Fabric, Spigot/Paper, world-state and acoustic systems |
 | [Apex Aircraft Care](https://github.com/thacanadian/Apex-Aircraft-Care) | Zero-to-one DFW aviation-service venture | operations, CRM, automation, sales systems |
 
