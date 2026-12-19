@@ -67,8 +67,8 @@ def main():
                              28 + 106*relief + 23*pebbles,
                              17 + 67*relief + 18*pebbles], axis=-1)
         sand_rgb *= (.65 + .35*dry)[..., None]
-        blue_rgb = np.stack([18 + 27*glints, 53 + 54*glints,
-                             91 + 74*glints], axis=-1) * ocean[..., None]
+        blue_rgb = np.stack([9 + 14*glints, 30 + 29*glints,
+                             56 + 43*glints], axis=-1) * ocean[..., None]
         foam_rgb = np.stack([223*surf, 249*surf, 249*surf], axis=-1)
         colors = np.maximum(np.maximum(blue_rgb, foam_rgb), sand_rgb * sand[..., None])
         visible = ((ocean > .1) & (grain < .20 + .65*glints) |
@@ -82,7 +82,7 @@ def main():
         indices = np.where(visible, indices, 0)
         pixels = masks[indices][..., None] * colors[:, :, None, None, :]
         pixels = pixels.transpose(0, 2, 1, 3, 4).reshape(HEIGHT, WIDTH, 3)
-        deep = np.stack([3 + 2*waves, 13 + 10*waves, 30 + 19*waves], axis=-1)
+        deep = np.stack([2 + waves, 7 + 5*waves, 18 + 12*waves], axis=-1)
         ground = (ocean[..., None]*deep + sand[..., None] *
                   (np.array([19, 12, 5]) + relief[..., None]*np.array([28, 19, 10])))
         ground = ground.repeat(CELL_H, axis=0).repeat(CELL_W, axis=1)
