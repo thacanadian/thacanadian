@@ -6,10 +6,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 WIDTH, HEIGHT = 1200, 360
-CELL_W, CELL_H = 8, 10
+CELL_W, CELL_H = 6, 8
 FRAMES = 40
 ROOT = Path(__file__).resolve().parent.parent
-FONT = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', 10)
+FONT = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', 9)
 GLYPHS = ' .,:;*+ox%#@0'
 
 
@@ -18,9 +18,7 @@ def main():
     y, x = np.mgrid[0:rows, 0:cols]
     u, v = x / (cols - 1), y / (rows - 1)
     rng = np.random.default_rng(2418)
-    grain = rng.random((rows, cols))
-    grain2 = rng.random((rows, cols))
-    # Render glyph masks once, keeping each character within its cell.
+    grain, grain2, grain3 = rng.random((3, rows, cols))
     masks = []
     for glyph in GLYPHS:
         mask = Image.new('L', (CELL_W, CELL_H))
@@ -37,32 +35,50 @@ def main():
         d = v - edge + turbulence
         foam = np.exp(-(d / .092)**2)
         wash = np.where(d > 0, np.exp(-np.maximum(d, 0)/.24), 0)
-        ripples = (np.sin(98*d - 2*t + 2*np.sin(19*u)) + 1) / 2
         lace = np.clip(.48 + .27*np.sin(130*u + 58*v + t)
                        + .25*np.sin(76*u - 110*v - 2*t), 0, 1)
-        sea = np.where(d < 0, np.exp(d/.19), 0)
-        intensity = np.clip(1.12*foam*(.48 + .52*lace) + .52*wash*lace
-                            + .18*sea*ripples + .18*(d > .05)*grain**3, 0, 1)
-        intensity = np.clip(intensity * (.65 + .55*grain), 0, 1)
-        # Faint warm sand and cool, bright foam follow the moving shoreline.
-        warm = np.clip(d/.12, 0, 1) * (1-foam)
-        bright = np.clip(.10 + intensity*1.18 + .13*(d > .06)*grain2, 0, 1)
-        red = bright * (115 + 108*foam + 48*warm)
-        green = bright * (194 + 55*foam - 58*warm)
-        blue = bright * (190 + 59*foam - 89*warm)
-        colors = np.stack([red, green, blue], axis=-1)
-        visible = (grain < np.clip(.045 + 1.7*intensity + .27*(d > .06), 0, 1))
-        indices = np.clip((intensity * 12 + grain2 * 4).astype(int), 1, len(GLYPHS)-1)
+        sea = np.where(d < 0, np.exp(np.minimum(d, 0)/.19), 0)
+        ripples = (np.sin(98*d - 2*t + 2*np.sin(19*u)) + 1) / 2
+        water = np.clip((1.12*foam*(.48 + .52*lace) + .52*wash*lace
+                         + .18*sea*ripples) * (.65 + .55*grain), 0, 1)
+
+        # Sand stays fixed while the water advances and retreats over it.
+        sand = np.clip((d + .015)/.10, 0, 1) * (1 - .90*foam)
+        dry = np.clip((d - .06)/.28, 0, 1)
+        dunes = (.5 + .22*np.sin(14*u + 9*v) + .16*np.sin(27*u - 17*v)
+                 + .12*np.cos(41*u + 22*v))
+        ridges = np.sin(53*v + 22*u + 2.8*np.sin(13*u + 6*v)
+                        + 1.5*np.sin(24*u - 9*v))
+        fine_ridges = np.sin(112*v + 42*u + 2*np.sin(19*u + 11*v))
+        relief = np.clip(.28 + .30*dunes + .24*ridges + .08*fine_ridges
+                         + .20*(grain2 - .5), 0, 1)
+        pebbles = (grain3 > .975) * (.4 + .6*grain)
+        sand_light = sand * np.clip(relief + .24*pebbles, 0, 1)
+        # Damp sand near the foam is darker than dry sand.
+        sand_rgb = np.stack([42 + 139*relief + 26*pebbles,
+                             28 + 106*relief + 23*pebbles,
+                             17 + 67*relief + 18*pebbles], axis=-1)
+        sand_rgb *= (.65 + .35*dry)[..., None]
+        water_rgb = np.stack([115 + 108*foam, 194 + 55*foam,
+                              190 + 59*foam], axis=-1) * water[..., None]
+        colors = np.maximum(water_rgb, sand_rgb * sand[..., None])
+        visible = ((grain < np.clip(.045 + 1.7*water, 0, 1)) |
+                   ((sand > .03) & (grain < .35 + .65*sand)))
+        strength = np.maximum(water, sand_light)
+        indices = np.clip((strength*11 + grain2*4).astype(int), 1, len(GLYPHS)-1)
+        sand_indices = np.clip((relief*6 + grain2*2).astype(int), 1, 8)
+        indices = np.where((sand > .4) & (water < .38), sand_indices, indices)
         indices = np.where(visible, indices, 0)
         pixels = masks[indices][..., None] * colors[:, :, None, None, :]
         pixels = pixels.transpose(0, 2, 1, 3, 4).reshape(HEIGHT, WIDTH, 3)
         bg = np.array([3, 7, 8], dtype=float)
-        image = Image.fromarray(np.clip(pixels + bg, 0, 255).astype('uint8'))
-        frames.append(image)
+        ground = sand[..., None] * (np.array([16, 9, 2])
+                 + relief[..., None] * np.array([28, 19, 10]))
+        ground = ground.repeat(CELL_H, axis=0).repeat(CELL_W, axis=1)
+        frames.append(Image.fromarray(np.clip(pixels + bg + ground, 0, 255).astype('uint8')))
     output = ROOT / 'assets'
     output.mkdir(exist_ok=True)
-    # One shared palette avoids color shifts between frames.
-    palette = frames[0].quantize(colors=128)
+    palette = frames[0].quantize(colors=192)
     indexed = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
     indexed[0].save(output / 'profile-live-loop.gif', save_all=True, append_images=indexed[1:],
                     duration=90, loop=0, optimize=True, disposal=2)
