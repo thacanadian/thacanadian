@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/profile-live-loop.gif" alt="Animated teal ASCII surf rolling over textured amber sand" width="100%" /></p>
+<p align="center"><img src="assets/profile-live-loop.gif" alt="Animated deep-blue ocean ripples and white surf washing onto textured amber sand" width="100%" /></p>
 
 ## Hey, I'm Noah.
 
